@@ -1,0 +1,1503 @@
+,<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gmail - Light Mode</title>
+    <style>
+        /* --- General Setup (Light Mode Palette) --- */
+        :root {
+            --bg-color: #ffffff;
+            --surface-color: #f2f6fc; /* Search bar bg */
+            --card-color: #ffffff;
+            --panel-surface-color: #eef1f6; /* Account popup bg */
+            --primary-text-color: #202124;
+            --secondary-text-color: #5f6368;
+            --accent-color: #1a73e8; /* Google Blue */
+            --button-text-color: #ffffff;
+            --input-bg-color: #ffffff;
+            --input-border-color: #dadce0;
+            --divider-color: #e0e0e0;
+            --compose-button-color: #c2e7ff;
+            --compose-text-color: #001d35;
+            --ripple-color: rgba(0, 0, 0, 0.1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            height: 100%;
+            background-color: var(--bg-color);
+            color: var(--primary-text-color);
+            font-family: 'Google Sans', 'Roboto', sans-serif;
+            overflow: hidden;
+        }
+
+        /* --- View Management --- */
+        .view {
+            display: none;
+            height: 100vh;
+            width: 100%;
+            background-color: var(--bg-color); /* Ensure views are white */
+        }
+
+        .view.active {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            animation: fadeIn 0.4s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from {opacity: 0;}
+            to {opacity: 1;}
+        }
+
+        /* --- INTRO PAGE --- */
+        #intro-page {
+            background-color: var(--bg-color);
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .intro-gmail-logo {
+            width: 100px;
+            height: auto;
+            margin-top: auto;
+            margin-bottom: auto;
+            display: block;
+        }
+
+        .workspace-text {
+            font-size: 18px;
+            color: var(--secondary-text-color); /* Grey text for light mode */
+            font-family: 'Google Sans', sans-serif;
+            margin-bottom: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        
+        .workspace-icon {
+            height: 18px;
+            width: auto;
+            opacity: 0.7;
+        }
+
+
+        /* --- Gmail Inbox View --- */
+        .gmail-header {
+            display: flex;
+            align-items: center;
+            padding: 8px 16px;
+            gap: 16px;
+            background-color: var(--bg-color);
+        }
+
+        .hamburger-menu {
+            cursor: pointer;
+            padding: 8px;
+        }
+
+        .hamburger-menu div {
+            width: 20px;
+            height: 2px;
+            background-color: var(--primary-text-color);
+            margin: 4px 0;
+        }
+
+        .search-bar {
+            flex-grow: 1;
+            background-color: var(--surface-color);
+            border-radius: 24px;
+            padding: 12px 16px;
+            font-size: 16px;
+            color: var(--secondary-text-color);
+            box-shadow: none; /* Flat look for light mode usually, or minimal shadow */
+        }
+
+        .profile-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .gmail-body {
+            padding: 0 16px;
+            overflow-y: auto;
+            flex-grow: 1;
+            background-color: var(--bg-color);
+        }
+
+        .gmail-body h2 {
+            font-weight: 500;
+            font-size: 12px;
+            text-transform: uppercase;
+            color: var(--secondary-text-color);
+            margin: 16px 0;
+            letter-spacing: 0.5px;
+        }
+
+        .dismissible-card {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            background-color: #f1f3f4; /* Light grey for cards */
+            padding: 16px;
+            border-radius: 12px;
+            margin-bottom: 16px;
+        }
+        
+        .email-item {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            background-color: var(--bg-color);
+            padding: 12px 0; /* Less padding for list items */
+            border-bottom: 1px solid transparent; /* Placeholder */
+        }
+
+        .dismiss-btn {
+            color: var(--accent-color);
+            font-weight: 500;
+            cursor: pointer;
+            margin-left: auto;
+            font-size: 14px;
+        }
+
+        .email-details {
+            flex-grow: 1;
+        }
+
+        .email-sender {
+            font-weight: 700; /* Bolder in light mode */
+            font-size: 16px;
+            color: var(--primary-text-color);
+        }
+
+        .email-subject {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--primary-text-color);
+        }
+        
+        .email-snippet {
+            font-size: 14px;
+            color: var(--secondary-text-color);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .email-date {
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--primary-text-color);
+            margin-left: auto;
+            align-self: flex-start;
+            padding-top: 4px;
+        }
+
+        .compose-fab {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            background-color: var(--compose-button-color);
+            color: var(--compose-text-color);
+            border-radius: 16px;
+            padding: 16px 20px;
+            font-size: 16px;
+            font-weight: 600;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15); /* Softer shadow */
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: transform 0.2s;
+        }
+        
+        .compose-fab:active {
+            transform: scale(0.98);
+        }
+
+        /* --- Account Panel View --- */
+        #account-panel-view {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.4); /* Lighter scrim */
+            z-index: 100;
+            display: none; 
+        }
+
+        #account-panel-view.active {
+            display: block;
+        }
+
+        .account-panel-content {
+            background-color: var(--panel-surface-color);
+            border-radius: 16px;
+            margin: 56px 16px 0 auto;
+            width: calc(100% - 32px);
+            max-width: 360px;
+            padding: 16px;
+            max-height: calc(100vh - 120px);
+            overflow-y: auto;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        .panel-header {
+            text-align: center;
+            padding-bottom: 16px;
+            border-bottom: 1px solid var(--divider-color);
+        }
+
+        .panel-profile-icon {
+            width: 72px;
+            height: 72px;
+            border-radius: 50%;
+            margin: 0 auto 12px auto;
+            color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 32px;
+            font-weight: 500;
+        }
+
+        .panel-hi-msg {
+            font-size: 20px;
+            font-weight: 500;
+            margin-bottom: 4px;
+        }
+
+        .manage-account-btn {
+            border: 1px solid var(--input-border-color);
+            background-color: transparent;
+            border-radius: 20px;
+            padding: 8px 16px;
+            margin-top: 12px;
+            display: inline-block;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--primary-text-color);
+        }
+
+        .account-list-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 8px;
+            cursor: pointer;
+            position: relative;
+            border-radius: 8px;
+        }
+        
+        .account-list-item:active {
+            background-color: var(--ripple-color);
+        }
+
+        .account-list-item .profile-icon {
+            width: 32px;
+            height: 32px;
+            font-size: 16px;
+        }
+
+        .account-info {
+            flex-grow: 1;
+            min-width: 0;
+        }
+
+        .account-name {
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--primary-text-color);
+        }
+
+        .account-email {
+            font-size: 12px;
+            color: var(--secondary-text-color);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .panel-footer {
+            border-top: 1px solid var(--divider-color);
+            margin-top: 8px;
+            padding-top: 8px;
+        }
+        
+        #account-list-container h3 {
+            font-size: 12px;
+            color: var(--secondary-text-color);
+            margin: 8px 8px;
+            font-weight: 500;
+        }
+
+        .storage-info {
+            text-align: center;
+            font-size: 12px;
+            color: var(--secondary-text-color);
+            padding: 12px 0 0 0;
+        }
+
+        /* --- Manage Account Views --- */
+        .settings-tab { padding: 12px 16px; color: var(--secondary-text-color); cursor: pointer; font-weight: 500; font-size: 14px; white-space: nowrap; position: relative;}
+        .settings-tab.active { color: var(--accent-color); }
+        .settings-tab.active::after { content: ''; position: absolute; bottom: 0; left: 0; width: 100%; height: 3px; background: var(--accent-color); border-radius: 3px 3px 0 0; }
+        .settings-card { background: #fff; border: 1px solid var(--divider-color); border-radius: 12px; padding: 16px; margin-bottom: 12px; }
+        .settings-card h3 { font-size: 16px; margin-bottom: 8px; font-weight: 500; }
+        .settings-card p { font-size: 14px; color: #5f6368; line-height: 1.4; }
+
+        .security-item { display: flex; align-items: center; padding: 16px 0; border-top: 1px solid #f1f3f4; }
+        .security-item-info { flex-grow: 1; }
+        .security-item-label { font-size: 16px; color: #202124; }
+        .security-item-value { font-size: 14px; color: #5f6368; margin-top: 4px; }
+
+        /* --- Set up Email & Checking Info Views --- */
+        #setup-email-view {
+            padding: 24px;
+            background-color: var(--bg-color); /* White */
+        }
+
+        #setup-email-view h1 {
+            font-size: 24px;
+            font-weight: 400;
+            margin-bottom: 24px;
+            color: var(--primary-text-color);
+        }
+
+        .setup-option {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 16px 0;
+            cursor: pointer;
+            border-bottom: 1px solid var(--divider-color);
+        }
+
+        .setup-option:last-child {
+            border-bottom: none;
+        }
+
+        .setup-option img {
+            width: 28px;
+            height: 28px;
+        }
+        
+        .setup-option span {
+            font-size: 16px;
+            color: var(--primary-text-color);
+        }
+
+        #checking-info-view {
+            background-color: var(--bg-color);
+            justify-content: center;
+            align-items: center;
+        }
+        
+        #checking-info-view.active {
+             justify-content: center;
+             align-items: center;
+        }
+
+        .checking-info-loader {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #e0e0e0; /* Light grey track */
+            border-top-color: var(--accent-color);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        #checking-info-view p {
+            margin-top: 24px;
+            font-size: 16px;
+            font-family: 'Roboto';
+            color: var(--primary-text-color);
+        }
+
+        /* --- Account Creation Flow Styles --- */
+        #account-creation-wrapper {
+            background-color: var(--bg-color);
+        }
+        #account-creation-wrapper.active {
+             justify-content: normal;
+             align-items: normal;
+        }
+
+        .container {
+            flex-grow: 1;
+            padding: 0 24px;
+            position: relative;
+            overflow: hidden;
+            background-color: var(--bg-color);
+        }
+
+        .screen {
+            display: block;
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            padding: 40px 24px 0 24px;
+            transform: translateX(100%);
+            transition: transform 0.3s ease-in-out, opacity 0.3s ease-in-out;
+            opacity: 0;
+            overflow-y: auto;
+            z-index: 0;
+            background-color: var(--bg-color);
+        }
+
+        .screen.active {
+            transform: translateX(0);
+            opacity: 1;
+            z-index: 1;
+        }
+
+        .screen.exiting {
+            transform: translateX(-100%);
+            opacity: 0;
+            z-index: 0;
+        }
+
+        .colorful-google-logo {
+            font-size: 26px;
+            font-weight: 500;
+            text-align: center;
+            margin-bottom: 8px;
+            letter-spacing: -0.5px;
+        }
+
+        .screen-title {
+            font-size: 24px;
+            font-weight: 400;
+            text-align: center;
+            margin-top: 0;
+            margin-bottom: 16px;
+            color: var(--primary-text-color);
+        }
+
+        #account-creation-wrapper p {
+            color: var(--secondary-text-color);
+            font-size: 15px;
+            margin-bottom: 32px;
+            line-height: 1.5;
+            text-align: center;
+        }
+
+        input[type="text"],
+        input[type="password"],
+        input[type="email"],
+        input[type="tel"],
+        select {
+            width: 100%;
+            background-color: var(--input-bg-color);
+            border: 1px solid var(--input-border-color);
+            color: var(--primary-text-color);
+            border-radius: 4px;
+            padding: 14px 16px;
+            font-size: 16px;
+            margin-bottom: 16px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        
+        input:focus, select:focus {
+            border-color: var(--accent-color);
+            border-width: 2px;
+            padding: 13px 15px; /* Adjust for border width change */
+        }
+
+        .footer-nav {
+            padding: 16px 24px;
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-shrink: 0;
+            background-color: var(--bg-color);
+        }
+
+        .button {
+            background-color: var(--accent-color);
+            color: white; /* Always white on blue button */
+            border: none;
+            border-radius: 4px; /* Slightly squarer for login screens usually */
+            padding: 10px 24px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+        }
+
+        .button-secondary {
+            background-color: transparent;
+            color: var(--accent-color);
+            font-weight: 500;
+            padding: 10px 0;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .dob-container {
+            display: flex;
+            gap: 10px;
+        }
+
+        .checkbox-container {
+            display: flex;
+            align-items: center;
+            margin-top: 10px;
+        }
+
+        .checkbox-container input {
+            margin-right: 12px;
+            width: auto;
+            margin-bottom: 0;
+        }
+        
+        .checkbox-container label {
+            color: var(--primary-text-color);
+            font-size: 14px;
+        }
+
+        .radio-option {
+            display: flex;
+            align-items: center;
+            margin-bottom: 8px;
+            padding-bottom: 8px;
+            cursor: pointer;
+        }
+
+        .radio-option:last-child {
+            border-bottom: none;
+        }
+
+        .radio-option input[type="radio"] {
+            width: 20px;
+            height: 20px;
+            margin-right: 16px;
+            accent-color: var(--accent-color);
+            flex-shrink: 0;
+        }
+
+        .radio-option label {
+            line-height: 1.4;
+            color: var(--primary-text-color);
+            font-size: 16px;
+        }
+
+        /* Custom Gmail Input */
+        #custom-gmail-container {
+            display: none;
+            padding-left: 36px;
+            margin-top: -4px;
+            margin-bottom: 16px;
+        }
+
+        #custom-gmail-box {
+            display: flex;
+            align-items: center;
+            background-color: var(--input-bg-color);
+            border: 1px solid var(--input-border-color);
+            border-radius: 4px;
+            padding-right: 16px;
+        }
+        
+        #custom-gmail-box:focus-within {
+             border-color: var(--accent-color);
+             border-width: 2px;
+        }
+
+        #custom-gmail-box input {
+            border: none;
+            margin-bottom: 0;
+            flex-grow: 1;
+            padding: 13px 14px;
+        }
+        
+        #custom-gmail-box input:focus {
+            border: none;
+            padding: 13px 14px;
+        }
+
+        #custom-gmail-box span {
+            color: var(--secondary-text-color);
+            flex-shrink: 0;
+        }
+
+        .account-type-menu {
+            display: none;
+            background-color: white;
+            border-radius: 4px;
+            padding: 8px 0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+            position: absolute;
+            bottom: 80px;
+            left: 24px;
+            z-index: 10;
+            min-width: 200px;
+        }
+
+        .account-type-menu button {
+            background: none;
+            border: none;
+            color: var(--primary-text-color);
+            padding: 12px 24px;
+            text-align: left;
+            width: 100%;
+            cursor: pointer;
+            font-size: 15px;
+        }
+        
+        .account-type-menu button:hover {
+            background-color: #f1f3f4;
+        }
+
+        .review-info-box {
+            display: flex;
+            align-items: center;
+            padding: 12px;
+            margin-top: 16px;
+            border: 1px solid var(--divider-color);
+            border-radius: 8px;
+        }
+
+        .review-info-initial {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: #e8710a;
+            color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 20px;
+            font-weight: 500;
+            margin-right: 16px;
+        }
+
+        .review-info-details {
+            display: flex;
+            flex-direction: column;
+        }
+
+        #review-name {
+            font-size: 16px;
+            color: var(--primary-text-color);
+            margin-bottom: 4px;
+            font-weight: 500;
+        }
+
+        #review-email {
+            font-size: 14px;
+            color: var(--secondary-text-color);
+        }
+
+        /* Loader */
+        .loader-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(255, 255, 255, 0.8); /* Light overlay */
+            z-index: 9999;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .loader-overlay.active {
+            display: flex;
+        }
+
+        .loader {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid var(--accent-color);
+            border-radius: 50%;
+            width: 48px;
+            height: 48px;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* --- Panel Specifics --- */
+        .panel-header-email {
+            font-size: 14px;
+            color: var(--secondary-text-color);
+            margin-bottom: 16px;
+        }
+
+        .panel-profile-image-wrapper {
+            position: relative;
+            width: 72px;
+            height: 72px;
+            margin: 0 auto 12px auto;
+        }
+
+        .panel-profile-icon-image {
+            width: 72px;
+            height: 72px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        .camera-icon-overlay {
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            background-color: white; /* White bg for icon */
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid #dadce0;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+        }
+        
+        .camera-icon-overlay svg {
+            fill: #5f6368; /* Grey icon */
+        }
+        
+        .unread-count {
+            color: var(--secondary-text-color);
+            font-size: 12px;
+            font-weight: 500;
+            margin-left: auto;
+            padding-left: 16px;
+        }
+
+        .list-profile-image {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="intro-page" class="view active">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/7/7e/Gmail_icon_%282020%29.svg" alt="Gmail Logo" class="intro-gmail-logo">
+        <p class="workspace-text">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/5/53/Google_%22G%22_Logo.svg" class="workspace-icon" alt="G">
+            Google Workspace
+        </p>
+    </div>
+
+    <div id="gmail-inbox-view" class="view">
+        <div class="gmail-header">
+            <div class="hamburger-menu"><div></div><div></div><div></div></div>
+            <div class="search-bar">Search in mail</div>
+            <div class="profile-icon" id="profile-icon-btn">A</div>
+        </div>
+        <div class="gmail-body">
+            <h2>Primary</h2>
+            <div class="dismissible-card" id="card1">
+                <div>Tap a sender image to select that conversation</div>
+                <div class="dismiss-btn" onclick="document.getElementById('card1').style.display='none'">Dismiss</div>
+            </div>
+            <div class="email-item">
+                <div class="profile-icon" style="background-color: #1a73e8; font-size: 18px;">G</div>
+                <div class="email-details">
+                    <div class="email-sender">Google</div>
+                    <div class="email-subject">Finish setting up your new device</div>
+                    <div class="email-snippet">Take a moment to check out the features...</div>
+                </div>
+                <div class="email-date">Oct 15</div>
+            </div>
+            <div class="email-item">
+                <div class="profile-icon" style="background-color: #ea4335;">T</div>
+                <div class="email-details">
+                    <div class="email-sender">Google Community</div>
+                    <div class="email-subject">Maruf, finish setting up your new Google...</div>
+                    <div class="email-snippet">Hi Maruf, welcome to Google. Here are some...</div>
+                </div>
+                <div class="email-date">Oct 12</div>
+            </div>
+        </div>
+        <div class="compose-fab">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="#001d35"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg>
+            Compose
+        </div>
+    </div>
+
+    <div id="account-panel-view">
+        <div class="account-panel-content">
+            <div class="panel-header" id="panel-header-content"></div>
+            <div id="account-list-container"></div>
+            <div class="panel-footer">
+                <div class="account-list-item" id="add-another-account-btn">
+                    <div class="profile-icon" style="background-color: transparent; border: 1px solid #dadce0; color: #5f6368;">+</div>
+                    <div class="account-info"><div class="account-name">Add another account</div></div>
+                </div>
+                <div class="account-list-item">
+                    <div class="profile-icon" style="background-color: transparent; color: #5f6368;"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M19.43 12.98c.04-.32.07-.64.07-.98s-.03-.66-.07-.98l2.11-1.65c.19-.15.24-.42.12-.64l-2-3.46c-.12-.22-.39-.3-.61-.22l-2.49 1c-.52-.4-1.08-.73-1.69-.98l-.38-2.65C14.46 2.18 14.25 2 14 2h-4c-.25 0-.46.18-.5.42l-.38 2.65c-.61.25-1.17.59-1.69.98l-2.49-1c-.23-.09-.49 0-.61.22l-2 3.46c-.13.22-.07.49.12.64l2.11 1.65c-.04.32-.07.65-.07.98s.03.66.07.98l-2.11 1.65c-.19.15-.24.42-.12.64l2 3.46c.12.22.39.3.61.22l2.49-1c.52.4 1.08.73 1.69.98l.38 2.65c.04.24.25.42.5.42h4c.25 0 .46-.18.5-.42l.38-2.65c.61-.25 1.17-.59 1.69-.98l2.49 1c.23.09.49 0 .61-.22l2-3.46c.12-.22.07-.49-.12-.64l-2.11-1.65zM12 15.5c-1.93 0-3.5-1.57-3.5-3.5s1.57-3.5 3.5-3.5 3.5 1.57 3.5 3.5-1.57 3.5-3.5 3.5z"/></svg></div>
+                    <div class="account-info"><div class="account-name">Manage accounts on this device</div></div>
+                </div>
+            </div>
+            <div class="storage-info">0% of 15 GB used</div>
+        </div>
+    </div>
+
+    <div id="account-settings-view" class="view">
+        <div class="gmail-header" style="border-bottom: 1px solid #e0e0e0;">
+            <div style="font-size: 20px; cursor: pointer; padding: 8px;" onclick="switchView('gmail-inbox-view')">✕</div>
+            <div style="font-size: 18px; margin-left: 10px;">Google Account</div>
+        </div>
+        <div style="display: flex; overflow-x: auto; border-bottom: 1px solid #e0e0e0; background: #fff;">
+            <div class="settings-tab active" id="tab-home" onclick="showTab('home')">Home</div>
+            <div class="settings-tab" onclick="showTab('personal')">Personal info</div>
+            <div class="settings-tab" onclick="showTab('data')">Data & privacy</div>
+            <div class="settings-tab" id="tab-security" onclick="showTab('security')">Security</div>
+        </div>
+        
+        <div class="gmail-body" style="padding: 16px; background: #f8f9fa;" id="settings-content-area">
+            <div id="home-section">
+                <div style="text-align: center; padding: 20px 0;">
+                    <div id="settings-profile-initial" class="panel-profile-icon">M</div>
+                    <div id="settings-profile-name" style="font-size: 22px; font-weight: 500;">Maruf Sarkar</div>
+                    <div id="settings-profile-email" style="font-size: 14px; color: #5f6368; margin-top: 4px;">marufbhairrr@gmail.com</div>
+                </div>
+
+                <div class="settings-card">
+                    <h3>Privacy & personalization</h3>
+                    <p>See the data in your Google Account and choose what activity is saved to personalize your Google experience</p>
+                    <div style="color: #1a73e8; font-size: 14px; margin-top: 12px; font-weight: 500;">Manage your data & privacy</div>
+                </div>
+
+                <div class="settings-card">
+                    <h3>Security recommendations</h3>
+                    <p>Your account is protected. No actions needed at this time.</p>
+                    <div style="color: #1a73e8; font-size: 14px; margin-top: 12px; font-weight: 500;">Protect your account</div>
+                </div>
+            </div>
+
+            <div id="security-section" style="display: none;">
+                <div class="settings-card">
+                    <h3>Your account is protected</h3>
+                    <p>The Security Checkup scanned your account and found no recommended actions.</p>
+                    <div style="color: #1a73e8; font-size: 14px; margin-top: 12px; font-weight: 500;">See details</div>
+                </div>
+
+                <div class="settings-card">
+                    <h3>How you sign in to Google</h3>
+                    <p>Make sure you can always access your Google Account by keeping this information up to date</p>
+                    
+                    <div class="security-item">
+                        <div class="security-item-info">
+                            <div class="security-item-label">2-Step Verification</div>
+                            <div class="security-item-value">Off</div>
+                        </div>
+                        <div style="color: #5f6368;">›</div>
+                    </div>
+
+                    <div class="security-item">
+                        <div class="security-item-info">
+                            <div class="security-item-label">Recovery email</div>
+                            <div class="security-item-value" id="settings-recovery-display">None provided</div>
+                        </div>
+                        <div style="color: #5f6368;">›</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="saudi-terms-view" class="view">
+        <div class="gmail-header">
+            <div style="font-size: 24px; cursor: pointer;" onclick="switchView('account-settings-view')">←</div>
+            <div style="font-size: 18px; margin-left: 16px;">Terms of Service</div>
+        </div>
+        <div class="gmail-body" style="padding: 20px; line-height: 1.6;">
+            <h1 style="font-size: 22px; margin-bottom: 10px;">Google Terms of Service</h1>
+            <p style="color: #5f6368; font-size: 14px;">Country Version: <strong>United States</strong></p>
+            <p style="margin-top: 20px; font-size: 14px;">By using our services, you are agreeing to these terms. Please read them carefully. These terms reflect the way Google’s business works, the laws that apply to our company, and certain things we’ve always believed to be true.</p>
+            <div style="margin-top: 20px; padding: 15px; background: #f1f3f4; border-radius: 8px;">
+                <p style="font-size: 13px;">As a user based in the United States, specific laws and regulations of the region apply to your use of Google services.</p>
+            </div>
+        </div>
+    </div>
+
+    <div id="setup-email-view" class="view">
+        <h1>Set up email</h1>
+        <div class="setup-option" id="setup-google-btn">
+            <img src="data:image/svg+xml;base64,PHN2ZyB2aWV3Qm94PSIwIDAgMjQgMjQiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PHBhdGggZD0iTTIxLjYgMTEuMDRjMC0uNzQtLjA2LTEuNDktLjE4LTIuMkgxMS4zdi4zNWg1Ljc4Yy0uMjQgMS4zOC0uOTggMi41NS0yLjEgMy4zOXYyLjc5aDMuNThjMi4xLTEuOTMgMy4zMi00Ljc0IDMuMzItOC4xM3oiIGZpbGw9IiM0Mjg1RjQiLz48cGF0aCBkPSJNMExMS4zIDIyYy43MiAwIDQuOTktLjkgNi42Ni0yLjQz" alt="Google">
+            <span>Google</span>
+        </div>
+        <div class="setup-option">
+            <img src="data:image/svg+xml;base64,PHN2ZyB2aWV3Qm94PSIwIDAgMjQgMjQiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PHBhdGggZD0iTTIwLjI1IDQuNUgzLjc1QzMuMzQgNC41IDMgNC44NCAzIDUuMjV2MTMuNWMwIC40MS4zNC43NS43NS43NWgxNi41Yy40MSAwIC43NS0uMzQuNzUtLjc1VjUuMjVjMC0uNDEtLjM0LS43NS0uNzUtLjc1ek04LjI1IDE4SDMuNzVWOS4zOGw0LjUgMy4zN1YxOHptMC02LjM4bC00LjUtMy4zN1Y2aDQuNXY1LjYyek05IDEzLjEybC0yLjQtMS44IEM5IDEzLjEybC0yLjQtMS44IDIuNC0xLjhWMTMuMTJ6bS43NSA1LjYzSDE1di01LjYzbC0yLjYyIDEuOTdjLS4yNC4xOC0uNTEuMjctLjc4LjI3cy0uNTQtLjA5LS43OC0uMjdMOS43NSAxMi43NXY1LjYzem02LTEyLjM4VjguMjVsLTQuNSAzLjM4VjZIMTUuNzV6TTE1IDkuMzhsNC41LTMuMzdWMThoLTQuNVY5LjM4eiIgZmlsbD0iIzAwNzhENCIvPjwvc3ZnPg==" alt="Outlook">
+            <span>Outlook, Hotmail, and Live</span>
+        </div>
+        <div class="setup-option">
+            <img src="data:image/svg+xml;base64,PHN2ZyB2aWV3Qm94PSIwIDAgMjQgMjQiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PHBhdGggZD0iTTEyIDBDNS4zNyAwIDAgNS4zNyAwIDEyczUuMzcgMTIgMTIgMTIgMTIgNS4zNyAxMi0xMlMxOC42MyAwIDEyIDB6bTMuODcgMTMuNjhoLTEuODlsLTEuMy0zLjY5Yy0uMTEtLjMtLjItLjU4LS4yOS0uODdoLS4wNWMtLjA2LjI5LS4xNC41OC0uMjMuODdsLTEuMjggMy42OUg4LjEzTDEwLjg3IDYuNmgxLjI0bDIuNzYgNy4wOHoiIGZpbGw9IiM2MDAxRDIiLz48L3N2Zz4=" alt="Yahoo">
+            <span>Yahoo</span>
+        </div>
+        <div class="setup-option">
+            <img src="data:image/svg+xml;base64,PHN2ZyB2aWV3Qm94PSIwIDAgMjQgMjQiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PHBhdGggZD0iTTEwLjUgM0g0LjVDMy42NyAzIDMgMy42NyAzIDQuNXY2YzAgLjgzLjY3IDEuNSAxLjUgMS41aDZjLjgzIDAgMS41LS42NyAxLjUtMS41VjQuNUMxMiAzLjY3IDExLjMzIDMgMTAuNSAzem05IDBoLTZjLS44MyAwLTEuNS42Ny0xLjUgMS41djZjMCAuODMuNjcgMS41IDEuNSAxLjVoNmMuODMgMCAxLjUtLjY3IDEuNS0xLjVWNC41YzAtLjgzLS42Ny0xLjUtMS41LS4NXptLTkgOUg0LjVjLS44MyAwLTEuNS42Ny0xLjUgMS41djZjMCAuODMuNjcgMS41IDEuNSAxLjVoNmMuODMgMCAxLjUtLjY3IDEuNS0xLjV2LTZjMC0uODMtLjY3LTEuNS0xLjUtMS41em05IDBoLTZjLS44MyAwLTEuNS42Ny0xLjUgMS41djZjMCAuODMuNjcgMS41IDEuNSAxLjVoNmMuODMgMCAxLjUtLjY3IDEuNS0xLjV2LTZjMC0uODMtLjY7" alt="Office 365">
+            <span>Exchange and Office 365</span>
+        </div>
+        <div class="setup-option">
+            <img src="data:image/svg+xml;base64,PHN2ZyB2aWV3Qm94PSIwIDAgMjQgMjQiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PHBhdGggZD0iTTIwIDRINEMyLjkgNCAyIDQuOSAyIDZ2MTJjMCAxLjEuOSAyIDIgMmgxNmMxLjEgMCAyLS45IDItMlY2YzAtMS4xLS45LTItMi0yem0wIDQuODlsLTggNS4zMy04LTUuMzNWNi4zMWw4IDUuMzMgOC01LjMzdi41OHoiIGZpbGw9IiM5RTlFOUUiLz48L3N2Zz4=" alt="Other">
+            <span>Other</span>
+        </div>
+    </div>
+
+    <div id="checking-info-view" class="view">
+        <div class="checking-info-loader"></div>
+        <p id="checking-info-text">Checking info...</p>
+    </div>
+
+    <div id="account-creation-wrapper" class="view">
+        <div class="container" id="main-container">
+
+            <template id="google-logo-template">
+                <div class="colorful-google-logo"><span style="color:#4285F4;">G</span><span style="color:#EA4335;">o</span><span style="color:#FBBC05;">o</span><span style="color:#4285F4;">g</span><span style="color:#34A853;">l</span><span style="color:#EA4335;">e</span></div>
+            </template>
+
+            <div id="screen-signin" class="screen">
+                <h2 class="screen-title">Sign in</h2>
+                <p>Use your Google Account. The account will be added to this device and available to other Google apps.</p>
+                <input type="email" placeholder="Email or phone"><br>
+                <button type="button" class="button-secondary" style="display: block; text-align: left; padding-left: 0;">Forgot email?</button><br>
+                <button type="button" class="button-secondary" style="display: block; text-align: left; padding-left: 0; color: #4285F4; font-weight: 500;">Create account</button>
+            </div>
+
+            <div id="screen-name" class="screen">
+                <h2 class="screen-title">Create a Google Account</h2>
+                <p>Enter your name</p>
+                <input type="text" id="first-name" placeholder="First name">
+                <input type="text" id="last-name" placeholder="Last name (optional)">
+            </div>
+
+            <div id="screen-dob" class="screen">
+                <h2 class="screen-title">Basic information</h2>
+                <p>Enter your birthday and gender</p>
+                <div class="dob-container">
+                    <select><option disabled selected>Month</option><option>January</option><option>February</option><option>March</option><option>April</option><option>May</option><option>June</option><option>July</option><option>August</option><option>September</option><option>October</option><option>November</option><option>December</option></select>
+                    <input type="tel" placeholder="Day" maxlength="2" inputmode="numeric" oninput="this.value=this.value.replace(/[^0-9]/g,'')">
+                    <input type="tel" placeholder="Year" maxlength="4" inputmode="numeric" oninput="this.value=this.value.replace(/[^0-9]/g,'')">
+                </div>
+                <select><option disabled selected>Gender</option><option>Female</option><option>Male</option><option>Rather not say</option></select>
+            </div>
+
+            <div id="screen-gmail" class="screen">
+                <h2 class="screen-title">Choose your Gmail address</h2>
+                <p>Pick a Gmail address or create your own</p>
+                <div class="radio-option"><input type="radio" id="gmail1" name="gmail_choice"><label for="gmail1" id="gmail-suggestion1-label"></label></div>
+                <div class="radio-option"><input type="radio" id="gmail2" name="gmail_choice"><label for="gmail2" id="gmail-suggestion2-label"></label></div>
+                <div class="radio-option">
+                    <input type="radio" id="gmail_create" name="gmail_choice" value="create_custom">
+                    <label for="gmail_create">Create your own</label>
+                </div>
+                <div id="custom-gmail-container">
+                    <div id="custom-gmail-box">
+                        <input type="email" id="custom-gmail-input" placeholder="Create your own">
+                        <span>@gmail.com</span>
+                    </div>
+                </div>
+            </div>
+
+            <div id="screen-password" class="screen">
+                <h2 class="screen-title">Create a strong password</h2><p>Create a strong password with a mix of letters, numbers & symbols.</p>
+                <input type="password" placeholder="Password"><div class="checkbox-container"><input type="checkbox"><label>Show password</label></div>
+            </div>
+
+            <div id="screen-recovery" class="screen">
+                <h2 class="screen-title">Add recovery email</h2><p style="text-align:left;">The address where Google can contact you if there's unusual activity in your account or if you get locked out.</p>
+                <input type="email" id="recovery-email-input" placeholder="Recovery email address">
+            </div>
+
+            <div id="screen-review" class="screen">
+                <h2 class="screen-title">Review your account info</h2><p style="text-align:left;">You can use this email address to sign in later</p>
+                <div class="review-info-box">
+                    <div class="review-info-initial" id="review-initial">M</div>
+                    <div class="review-info-details"><div id="review-name"></div><div id="review-email"></div></div>
+                </div>
+            </div>
+
+            <div id="screen-privacy" class="screen">
+                <h2 class="screen-title">Privacy and Terms</h2>
+                <p style="text-align: left; font-size: 14px; color: #5f6368;">To create a Google Account, you'll need to agree to the Terms of Service below. You are also agreeing to the Google Play Terms of Service to enable discovery and management of apps. In addition, when you create an account, we process your information as described in our Privacy Policy.</p>
+            </div>
+
+            <div id="screen-final" class="screen">
+                <h2 class="screen-title" id="welcome-message">Welcome!</h2><p>Your account is ready.</p>
+            </div>
+        </div>
+
+        <div class="footer-nav" id="footer"></div>
+
+        <div id="account-type-popup" class="account-type-menu">
+            <button id="personal-use-btn">For my personal use</button><button id="business-use-btn">For work or my business</button>
+        </div>
+
+        <div id="loader-overlay" class="loader-overlay"><div class="loader"></div></div>
+    </div>
+
+    <script>
+        // --- Main App Logic ---
+        const appState = {
+            accounts: [],
+            activeAccount: null
+        };
+
+        const allViews = document.querySelectorAll('.view');
+        const profileIconBtn = document.getElementById('profile-icon-btn');
+        const accountPanelView = document.getElementById('account-panel-view');
+        const addAnotherAccountBtn = document.getElementById('add-another-account-btn');
+        const setupGoogleBtn = document.getElementById('setup-google-btn');
+        const panelHeaderContent = document.getElementById('panel-header-content');
+        const accountListContainer = document.getElementById('account-list-container');
+        const checkingInfoText = document.getElementById('checking-info-text');
+        const mainLoader = document.getElementById('loader-overlay');
+
+        function switchView(viewId) {
+            allViews.forEach(v => v.classList.remove('active'));
+            document.getElementById(viewId)?.classList.add('active');
+        }
+
+        function getFullName(account) {
+            const firstName = account.firstName.charAt(0).toUpperCase() + account.firstName.slice(1);
+            const lastName = account.lastName ? ` ${account.lastName.charAt(0).toUpperCase() + account.lastName.slice(1)}` : '';
+            return `${firstName}${lastName}`.trim();
+        }
+
+        // --- Settings Tab Management ---
+        function showTab(tabName) {
+            document.querySelectorAll('.settings-tab').forEach(t => t.classList.remove('active'));
+            document.getElementById('home-section').style.display = 'none';
+            document.getElementById('security-section').style.display = 'none';
+            
+            if(tabName === 'home') {
+                document.getElementById('tab-home').classList.add('active');
+                document.getElementById('home-section').style.display = 'block';
+            } else if(tabName === 'security') {
+                document.getElementById('tab-security').classList.add('active');
+                document.getElementById('security-section').style.display = 'block';
+            }
+        }
+
+        function renderAccountPanel() {
+            if (!appState.activeAccount) return;
+
+            // Render Header
+            const activeName = getFullName(appState.activeAccount);
+            const activeInitial = activeName.charAt(0).toUpperCase();
+
+            let profileElement = '';
+            // Use a specific image for the active 'nellanvot@gmail.com' account
+            if (appState.activeAccount.chosenEmail === 'nellanvot@gmail.com') {
+                profileElement = `
+                <div class="panel-profile-image-wrapper">
+                    <img src="https://i.imgur.com/8Q9b1tL.jpeg" class="panel-profile-icon-image">
+                    <div class="camera-icon-overlay">
+                         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"><path d="M20 4h-3.17L15 2H9L7.17 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm-8 13c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5z"/><path d="M12 10c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/></svg>
+                    </div>
+                </div>`;
+            } else {
+                profileElement = `<div class="panel-profile-icon" style="background-color: ${appState.activeAccount.color}">${activeInitial}</div>`;
+            }
+
+            panelHeaderContent.innerHTML = `
+                <div class="panel-header-email">${appState.activeAccount.chosenEmail}</div>
+                ${profileElement}
+                <div class="panel-hi-msg">Hi, ${activeName}!</div>
+                <div class="manage-account-btn" id="manage-account-trigger">Manage your Google Account</div>`;
+
+            // Event for Manage Account Button
+            document.getElementById('manage-account-trigger').addEventListener('click', () => {
+                accountPanelView.classList.remove('active');
+                mainLoader.classList.add('active');
+                setTimeout(() => {
+                    mainLoader.classList.remove('active');
+                    
+                    // Populate Settings View
+                    document.getElementById('settings-profile-initial').innerText = activeInitial;
+                    document.getElementById('settings-profile-initial').style.backgroundColor = appState.activeAccount.color;
+                    document.getElementById('settings-profile-name').innerText = activeName;
+                    document.getElementById('settings-profile-email').innerText = appState.activeAccount.chosenEmail;
+                    document.getElementById('settings-recovery-display').innerText = appState.activeAccount.recoveryEmail || 'None provided';
+                    
+                    showTab('home'); // Reset to Home tab
+                    switchView('account-settings-view');
+                }, 1500);
+            });
+
+            // Render Account List
+            accountListContainer.innerHTML = '<h3>Switch account</h3>';
+            appState.accounts.forEach(acc => {
+                if (acc.chosenEmail === appState.activeAccount.chosenEmail) return;
+                
+                const name = getFullName(acc);
+                const initial = name.charAt(0).toUpperCase();
+                const item = document.createElement('div');
+                item.className = 'account-list-item';
+
+                let unreadHtml = '';
+                if (acc.unreadCount && (parseInt(acc.unreadCount) > 0 || acc.unreadCount === "99+")) {
+                    unreadHtml = `<div class="unread-count">${acc.unreadCount}</div>`;
+                }
+                
+                let profileIconHtml = '';
+                if (acc.isImage) {
+                    profileIconHtml = `<img src="${acc.imageUrl}" class="profile-icon list-profile-image">`;
+                } else {
+                    profileIconHtml = `<div class="profile-icon" style="background-color: ${acc.color}">${initial}</div>`;
+                }
+
+                item.innerHTML = `
+                    ${profileIconHtml}
+                    <div class="account-info">
+                        <div class="account-name">${name}</div>
+                        <div class="account-email">${acc.chosenEmail}</div>
+                    </div>
+                    ${unreadHtml}`;
+
+                item.addEventListener('click', () => {
+                     appState.activeAccount = acc;
+                     saveAccountsToStorage();
+                     updateMainUI();
+                     accountPanelView.classList.remove('active');
+                });
+
+                accountListContainer.appendChild(item);
+            });
+        }
+
+        function updateMainUI() {
+            if (appState.activeAccount) {
+                let initial = (getFullName(appState.activeAccount).charAt(0) || 'A').toUpperCase();
+                
+                if(appState.activeAccount.chosenEmail === 'nellanvot@gmail.com') {
+                     profileIconBtn.innerText = ''; 
+                     profileIconBtn.style.backgroundImage = `url(https://i.imgur.com/8Q9b1tL.jpeg)`;
+                     profileIconBtn.style.backgroundSize = 'cover';
+                     profileIconBtn.style.backgroundPosition = 'center';
+                } else {
+                     profileIconBtn.innerText = initial;
+                     profileIconBtn.style.backgroundImage = 'none';
+                     profileIconBtn.style.backgroundColor = appState.activeAccount.color;
+                }
+            }
+        }
+
+        function saveAccountsToStorage() {
+            localStorage.setItem('gmail_accounts_light', JSON.stringify(appState.accounts));
+        }
+
+        function loadAccountsFromStorage() {
+            const storedAccounts = localStorage.getItem('gmail_accounts_light');
+            if (storedAccounts && JSON.parse(storedAccounts).length > 0) {
+                appState.accounts = JSON.parse(storedAccounts);
+            } else {
+                appState.accounts = [
+                    { firstName: 'Maruf', lastName: 'Sarkar', chosenEmail: 'marufbhairrr@gmail.com', color: '#E53935', unreadCount: 3, recoveryEmail: '' },
+                    { firstName: 'Admin', lastName: 'Telegram', chosenEmail: 'maruftgac@gmail.com', color: '#1E88E5', unreadCount: 41, recoveryEmail: '' },
+                    { firstName: 'Anvob', lastName: 'Nelll', chosenEmail: 'nellanvot@gmail.com', color: '#1976D2', unreadCount: 0, recoveryEmail: '' } 
+                ];
+                saveAccountsToStorage();
+            }
+            appState.activeAccount = appState.accounts.find(a => a.chosenEmail === 'nellanvot@gmail.com') || appState.accounts[appState.accounts.length - 1];
+            updateMainUI();
+        }
+
+        // --- Event Listeners for Main App UI ---
+        profileIconBtn.addEventListener('click', () => {
+            renderAccountPanel();
+            accountPanelView.classList.add('active');
+        });
+
+        accountPanelView.addEventListener('click', (e) => {
+            if (e.target === accountPanelView) accountPanelView.classList.remove('active');
+        });
+
+        addAnotherAccountBtn.addEventListener('click', () => {
+            accountPanelView.classList.remove('active');
+            switchView('setup-email-view');
+        });
+
+        function resetCreationForm() {
+            state.userData = {
+                firstName: '',
+                lastName: '',
+                chosenEmail: '',
+                recoveryEmail: ''
+            };
+            
+            document.getElementById('first-name').value = '';
+            document.getElementById('last-name').value = '';
+            document.getElementById('custom-gmail-input').value = '';
+            document.getElementById('recovery-email-input').value = '';
+            
+            document.querySelectorAll('input[name="gmail_choice"]').forEach(radio => radio.checked = false);
+            document.getElementById('custom-gmail-container').style.display = 'none';
+
+            const selects = document.querySelectorAll('#screen-dob select');
+            if (selects.length > 0) selects[0].selectedIndex = 0; 
+            if (selects.length > 1) selects[1].selectedIndex = 0; 
+            const dobInputs = document.querySelectorAll('#screen-dob input[type="tel"]');
+            if (dobInputs.length > 0) dobInputs[0].value = ''; 
+            if (dobInputs.length > 1) dobInputs[1].value = ''; 
+
+            const passInput = document.querySelector('#screen-password input[type="password"]');
+            if(passInput) passInput.value = '';
+        }
+
+        setupGoogleBtn.addEventListener('click', () => {
+            resetCreationForm(); 
+            checkingInfoText.innerText = "Checking info...";
+            switchView('checking-info-view');
+            setTimeout(() => {
+                switchView('account-creation-wrapper');
+                showScreen('screen-signin');
+            }, 2000);
+        });
+
+        // --- Account Creation Script ---
+        const state = {
+            currentScreen: 'screen-signin',
+            userData: {
+                firstName: '',
+                lastName: '',
+                chosenEmail: '',
+                recoveryEmail: ''
+            }
+        };
+
+        const mainContainer = document.getElementById('main-container');
+        const footer = document.getElementById('footer');
+        const loader = document.getElementById('loader-overlay');
+        const accountTypePopup = document.getElementById('account-type-popup');
+
+        function renderFooter() {
+            footer.innerHTML = '';
+            let content = '';
+            let justify = 'space-between';
+            switch (state.currentScreen) {
+                case 'screen-signin':
+                    content = `<button type="button" class="button-secondary" id="create-account-btn-footer" style="display:none;">Create account</button><button type="button" class="button" id="signin-next-btn">Next</button>`;
+                    justify = 'flex-end';
+                    break;
+                case 'screen-recovery':
+                    content = `<button type="button" class="button-secondary" id="skip-btn">Skip</button><button type="button" class="button" id="next-btn">Next</button>`;
+                    break;
+                case 'screen-name':
+                case 'screen-dob':
+                case 'screen-gmail':
+                case 'screen-password':
+                case 'screen-review':
+                    justify = 'flex-end';
+                    content = `<button type="button" class="button" id="next-btn">Next</button>`;
+                    break;
+                case 'screen-privacy':
+                    justify = 'flex-end';
+                    content = `<button type="button" class="button" id="agree-btn">I agree</button>`;
+                    break;
+            }
+            footer.style.justifyContent = justify;
+            footer.innerHTML = content;
+            addEventListeners();
+        }
+
+        function showScreen(screenId) {
+            document.querySelectorAll('#account-creation-wrapper .screen').forEach(s => {
+                s.classList.remove('active');
+                s.classList.remove('exiting'); 
+            });
+            const currentScreenElement = document.getElementById(screenId);
+            if(currentScreenElement) {
+                const logoClone = document.getElementById('google-logo-template').content.cloneNode(true);
+                if (!currentScreenElement.querySelector('.colorful-google-logo')) currentScreenElement.prepend(logoClone);
+                currentScreenElement.classList.add('active');
+            }
+            state.currentScreen = screenId;
+            renderFooter();
+        }
+
+        function navigateTo(nextScreenId) {
+            setTimeout(() => {
+                if (nextScreenId === 'screen-gmail') {
+                    const num = Math.floor(1000 + Math.random() * 9000);
+                    state.userData.firstName = document.getElementById('first-name').value.trim().toLowerCase() || 'user';
+                    state.userData.lastName = document.getElementById('last-name').value.trim().toLowerCase();
+                    const s1 = `${state.userData.firstName}${state.userData.lastName||''}${num}@gmail.com`;
+                    const s2 = `${state.userData.firstName.charAt(0)}${state.userData.lastName||state.userData.firstName.slice(1)}${num+1}@gmail.com`;
+                    document.getElementById('gmail-suggestion1-label').innerText = s1;
+                    document.getElementById('gmail1').value = s1;
+                    document.getElementById('gmail-suggestion2-label').innerText = s2;
+                    document.getElementById('gmail2').value = s2;
+                }
+                if (nextScreenId === 'screen-review') {
+                    const fullName = getFullName(state.userData);
+                    document.getElementById('review-initial').innerText = fullName.charAt(0);
+                    document.getElementById('review-name').innerText = fullName;
+                    document.getElementById('review-email').innerText = state.userData.chosenEmail;
+                }
+
+                const currentScreenElement = document.getElementById(state.currentScreen);
+                const nextScreenElement = document.getElementById(nextScreenId);
+                
+                if (currentScreenElement) {
+                    currentScreenElement.classList.add('exiting');
+                    currentScreenElement.classList.remove('active');
+                }
+
+                if (nextScreenElement) {
+                    const logoClone = document.getElementById('google-logo-template').content.cloneNode(true);
+                    if (!nextScreenElement.querySelector('.colorful-google-logo')) nextScreenElement.prepend(logoClone);
+                    nextScreenElement.classList.remove('exiting');
+                    nextScreenElement.classList.add('active');
+                }
+                state.currentScreen = nextScreenId;
+                renderFooter();
+            }, 300);
+        }
+
+        function addEventListeners() {
+            const createAcctLinks = document.querySelectorAll('#screen-signin button.button-secondary');
+            if(createAcctLinks.length > 0) {
+                 createAcctLinks.forEach(btn => {
+                     if(btn.innerText === 'Create account') {
+                         btn.addEventListener('click', () => accountTypePopup.style.display = 'block');
+                     }
+                 });
+            }
+
+            const skipBtn = document.getElementById('skip-btn');
+            if (skipBtn) skipBtn.addEventListener('click', () => {
+                state.userData.recoveryEmail = '';
+                navigateTo('screen-review');
+            });
+
+            const nextBtn = document.getElementById('next-btn');
+            const signinNextBtn = document.getElementById('signin-next-btn');
+            
+            if (nextBtn) nextBtn.addEventListener('click', handleNext);
+            if (signinNextBtn) signinNextBtn.addEventListener('click', () => alert('This demo only supports "Create account" flow.'));
+
+            const agreeBtn = document.getElementById('agree-btn');
+            if (agreeBtn) agreeBtn.addEventListener('click', () => {
+                loader.classList.add('active');
+                setTimeout(() => {
+                    loader.classList.remove('active');
+                    document.getElementById('welcome-message').innerText = `Welcome, ${getFullName(state.userData).split(' ')[0]}!`;
+                    
+                    const colors = ['#e8710a', '#1E88E5', '#34A853', '#FBC02D', '#D81B60'];
+                    const newAccount = {
+                        ...state.userData, 
+                        color: colors[appState.accounts.length % colors.length],
+                        unreadCount: 1 
+                    };
+
+                    appState.accounts.push(newAccount);
+                    appState.activeAccount = newAccount;
+                    saveAccountsToStorage();
+                    updateMainUI();
+
+                    showScreen('screen-final');
+                    
+                    setTimeout(() => {
+                        checkingInfoText.innerText = "Getting your account ready...";
+                        switchView('checking-info-view');
+                        setTimeout(() => switchView('gmail-inbox-view'), 2000);
+                    }, 1500);
+
+                }, 1200); 
+            });
+        }
+
+        function handleNext() {
+            let nextScreen = '';
+            if (state.currentScreen === 'screen-name') {
+                if (!document.getElementById('first-name').value) { alert('Please enter first name.'); return; }
+                nextScreen = 'screen-dob';
+            } else if (state.currentScreen === 'screen-dob') nextScreen = 'screen-gmail';
+            else if (state.currentScreen === 'screen-gmail') {
+                const sel = document.querySelector('input[name="gmail_choice"]:checked');
+                if (!sel) { alert('Choose an address.'); return; }
+                if (sel.id === 'gmail_create') {
+                    const customEmail = document.getElementById('custom-gmail-input').value.trim();
+                    if (!customEmail) { alert('Please enter your desired email address.'); return; }
+                    state.userData.chosenEmail = customEmail + '@gmail.com';
+                } else {
+                    state.userData.chosenEmail = sel.value;
+                }
+                nextScreen = 'screen-password';
+            } else if (state.currentScreen === 'screen-password') nextScreen = 'screen-recovery';
+            else if (state.currentScreen === 'screen-recovery') {
+                state.userData.recoveryEmail = document.getElementById('recovery-email-input').value;
+                nextScreen = 'screen-review';
+            }
+            else if (state.currentScreen === 'screen-review') nextScreen = 'screen-privacy';
+            if (nextScreen) navigateTo(nextScreen);
+        }
+
+        document.getElementById('personal-use-btn').addEventListener('click', () => {
+            accountTypePopup.style.display = 'none';
+            navigateTo('screen-name');
+        });
+
+        document.addEventListener('click', (e) => {
+            if (accountTypePopup.style.display === 'block' && !accountTypePopup.contains(e.target) && !e.target.innerText.includes('Create account')) {
+                accountTypePopup.style.display = 'none';
+            }
+        });
+
+        function setupGmailScreenListeners() {
+            const customGmailContainer = document.getElementById('custom-gmail-container');
+            const customInput = document.getElementById('custom-gmail-input');
+            document.querySelectorAll('input[name="gmail_choice"]').forEach(radio => {
+                radio.addEventListener('change', (e) => {
+                    if (e.target.id === 'gmail_create') {
+                        customGmailContainer.style.display = 'block';
+                        customInput.focus();
+                    } else {
+                        customGmailContainer.style.display = 'none';
+                    }
+                });
+            });
+        }
+        setupGmailScreenListeners(); 
+
+        // --- Initial Load ---
+        window.onload = () => {
+            loadAccountsFromStorage();
+            setTimeout(() => {
+                switchView('gmail-inbox-view');
+            }, 2500); 
+        };
+    </script>
+</body>
+</html>
